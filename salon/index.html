@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Студия Лён: концепт сайта салона красоты</title>
+<meta name="description" content="Концепт сайта для салона красоты: услуги, цены, адрес и запись. Пример работы _Damason_.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Spectral:wght@300;400&family=Golos+Text:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<p class="demo">Концепт сайта салона красоты от <a href="../">_Damason_</a>. Салон, цены и контакты вымышлены.</p>
+
+<nav class="nav container" aria-label="Главное меню">
+  <a class="nav__mark" href="#top">Студия Лён</a>
+  <div class="nav__links">
+    <a href="#price">Цены</a>
+    <a href="#visit">Адрес</a>
+    <a class="btn" href="#book">Записаться</a>
+  </div>
+</nav>
+
+<main id="top">
+  <header class="hero container">
+    <div class="hero__text">
+      <h1>Салон-студия красоты рядом с домом</h1>
+      <p class="lead">Стрижки, окрашивание, ногти, брови и ресницы. Каждый день с 10 до 21.</p>
+      <div class="actions">
+        <a class="btn" href="#book">Записаться</a>
+        <a class="link" href="#visit">Как добраться</a>
+      </div>
+    </div>
+
+    <div class="rail" data-rail>
+      <div class="rail__tabs" role="tablist" aria-label="Услуги салона">
+        <button role="tab" id="s1" aria-controls="d1" aria-selected="true" style="--stain: var(--stain-3)"><span>Стрижки</span></button>
+        <button role="tab" id="s2" aria-controls="d2" aria-selected="false" tabindex="-1" style="--stain: var(--stain-1)"><span>Окрашивание</span></button>
+        <button role="tab" id="s3" aria-controls="d3" aria-selected="false" tabindex="-1" style="--stain: var(--stain-2)"><span>Уход и наращивание</span></button>
+        <button role="tab" id="s4" aria-controls="d4" aria-selected="false" tabindex="-1" style="--stain: var(--stain-4)"><span>Маникюр и педикюр</span></button>
+        <button role="tab" id="s5" aria-controls="d5" aria-selected="false" tabindex="-1" style="--stain: var(--stain-3)"><span>Брови и ресницы</span></button>
+      </div>
+      <div class="card">
+        <section role="tabpanel" id="d1" aria-labelledby="s1"><h2>Стрижки</h2><p>Женские, мужские и детские. Праздничные причёски и укладки к событию.</p></section>
+        <section role="tabpanel" id="d2" aria-labelledby="s2"><h2>Окрашивание</h2><p>В один тон и сложное: мелирование, растяжка цвета, тонирование.</p></section>
+        <section role="tabpanel" id="d3" aria-labelledby="s3"><h2>Уход и наращивание</h2><p>Восстановление волос после окрашивания и наращивание длины.</p></section>
+        <section role="tabpanel" id="d4" aria-labelledby="s4"><h2>Маникюр и педикюр</h2><p>Классический и аппаратный, покрытие гель-лаком.</p></section>
+        <section role="tabpanel" id="d5" aria-labelledby="s5"><h2>Брови и ресницы</h2><p>Коррекция и окрашивание бровей, ламинирование, наращивание ресниц.</p></section>
+      </div>
+    </div>
+  </header>
+
+  <section class="section container" id="price" aria-labelledby="price-h">
+    <h2 id="price-h">Цены</h2>
+    <table class="price">
+      <thead><tr><th scope="col">Услуга</th><th scope="col">Стоимость</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">Женская стрижка</th><td>от 2 000 ₽</td></tr>
+        <tr><th scope="row">Окрашивание</th><td>от 3 500 ₽</td></tr>
+        <tr><th scope="row">Маникюр с покрытием</th><td>от 1 800 ₽</td></tr>
+        <tr><th scope="row">Брови и ресницы</th><td>от 900 ₽</td></tr>
+      </tbody>
+    </table>
+  </section>
+
+
+  <section class="section container" aria-labelledby="how-h">
+    <h2 id="how-h">Запись за минуту в Telegram</h2>
+    <ol class="steps">
+      <li><span>1</span><h3>Услуга</h3><p>Бот показывает услуги с ценами и длительностью.</p></li>
+      <li><span>2</span><h3>День и время</h3><p>Видны только свободные окна, занятое время не предлагается.</p></li>
+      <li><span>3</span><h3>Телефон</h3><p>Одна кнопка, и мастер сразу получает уведомление о записи.</p></li>
+    </ol>
+  </section>
+
+  <section class="section container visit" id="visit" aria-labelledby="visit-h">
+    <div>
+      <h2 id="visit-h">Как нас найти</h2>
+      <table class="price hours">
+        <tbody>
+          <tr><th scope="row">Адрес</th><td class="tbc">адрес салона</td></tr>
+          <tr><th scope="row">Метро</th><td class="tbc">ближайшая станция</td></tr>
+          <tr><th scope="row">Часы</th><td>Ежедневно с 10:00 до 21:00</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="card card--book" id="book">
+      <p class="card__house">Студия Лён</p>
+      <h2>Запись</h2>
+      <p>В рабочей версии здесь кнопка звонка и запись через Telegram-бота: клиент сам выбирает услугу, день и свободное время, а салон получает уведомление.</p>
+      <div class="actions">
+        <a class="btn" href="https://t.me/DaMaS0N">Заказать такой сайт</a>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="foot container">
+  <span>Студия Лён, концепт</span>
+  <span>Сайт сделал <a class="link" href="../">_Damason_</a></span>
+</footer>
+
+<script>
+document.querySelectorAll('[data-rail]').forEach((rail) => {
+  const tabs = [...rail.querySelectorAll('[role="tab"]')];
+  const panels = tabs.map((t) => document.getElementById(t.getAttribute('aria-controls')));
+  const pick = (i, focus) => {
+    tabs.forEach((t, j) => { const on = i === j; t.setAttribute('aria-selected', on); t.tabIndex = on ? 0 : -1; panels[j].hidden = !on; });
+    if (focus) tabs[i].focus();
+  };
+  tabs.forEach((t, i) => {
+    t.addEventListener('click', () => pick(i));
+    t.addEventListener('keydown', (e) => {
+      const d = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[e.key];
+      if (d) { e.preventDefault(); pick((i + d + tabs.length) % tabs.length, true); }
+    });
+  });
+  pick(0);
+});
+</script>
+</body>
+</html>
