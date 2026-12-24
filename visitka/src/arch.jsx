@@ -170,10 +170,10 @@ export async function arch(box, still) {
   addEventListener('scroll', read, { passive: true }); addEventListener('resize', read); read();
   if (!still) addEventListener('pointermove', (e) => { if (e.pointerType !== 'mouse') return; live.over = true; live.mouse = [(e.clientX / innerWidth) * 2 - 1, 1 - (e.clientY / innerHeight) * 2]; }, { passive: true });
   // вне экрана арка не рисуется совсем
-  if (!still) pace(() => on && get?.().invalidate());
+  if (!still) pace((t) => on && get?.().advance(t / 1000));
   const host = stage.appendChild(document.createElement('div'));
   return new Promise((ok) => createRoot(host).render(
-    <Canvas frameloop="demand" shadows={lite ? 'basic' : 'percentage'} dpr={[1, lite ? 1.5 : 2]} camera={{ fov: FOV, near: 0.5, far: 140, position: [0, 2.2, 16] }} gl={{ antialias: true, powerPreference: 'high-performance' }} resize={{ scroll: false }} onCreated={(s) => { get = s.get; }}>
+    <Canvas frameloop={still ? 'demand' : 'never'} shadows={lite ? 'basic' : 'percentage'} dpr={[1, lite ? 1.5 : 2]} camera={{ fov: FOV, near: 0.5, far: 140, position: [0, 2.2, 16] }} gl={{ antialias: true, powerPreference: 'high-performance' }} resize={{ scroll: false }} onCreated={(s) => { get = s.get; }}>
       <Rig live={live} still={still} /><Sky still={still} />{!still && <Pace />}
       <ambientLight intensity={0.3} color="#fff1ea" /><directionalLight position={[8, 3, 4]} intensity={0.9} color="#e2e9ff" />
       <directionalLight position={[-6, 10, 9]} intensity={2.3} color="#fff0e0" castShadow shadow-mapSize={lite ? [1024, 1024] : [2048, 2048]} shadow-bias={-4e-4} shadow-normalBias={0.02}><orthographicCamera attach="shadow-camera" args={[-6.5, 6.5, 7, -5, 1, 30]} /></directionalLight>

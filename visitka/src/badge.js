@@ -43,6 +43,7 @@ export class Badge {
     this.card.style.transform = `translate3d(${x.toFixed(1)}px,${y.toFixed(1)}px,0) translateX(-50%) rotate(${this.a.toFixed(2)}deg)`;
     this.inner.style.transform = `rotateY(${this.flip.toFixed(1)}deg)`;
     const sheen = `translateX(${(this.a * 3.4 + Math.sin((this.flip * Math.PI) / 180) * 80 - 45).toFixed(0)}%)`; this.sheens.forEach((e) => { e.style.transform = sheen; });
-    const p = `M${ax} ${ay} Q${(ax + x) / 2 - slack * 0.7} ${(ay + y) / 2 + slack * 0.6} ${x.toFixed(1)} ${(y + 6).toFixed(1)}`; this.paths.forEach((e) => e.setAttribute('d', p));
+    const p = `M${ax} ${ay} Q${((ax + x) / 2 - slack * 0.7).toFixed(1)} ${((ay + y) / 2 + slack * 0.6).toFixed(1)} ${x.toFixed(1)} ${(y + 6).toFixed(1)}`;
+    if (p !== this.d0) { this.d0 = p; this.paths.forEach((e) => e.setAttribute('d', p)); } // лента перерисовывается дорого, даже если линия та же
   }
 }

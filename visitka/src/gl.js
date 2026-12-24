@@ -1,10 +1,11 @@
 // Общее для всех рисованных сцен: единый ритм и сборка шейдеров без остановки страницы
 export const phone = matchMedia('(pointer: coarse)').matches;
-export const STEP = phone ? 31 : 13; // мс между кадрами: около 30 в секунду на телефоне, около 60 на компьютере, даже если экран 144 или 280 Гц
+const STEP = phone ? 31 : 13; // мс между кадрами: около 30 в секунду на телефоне, около 60 на компьютере, даже если экран 144 или 280 Гц
 
-export function pace(draw) {
-  let last = 0; const beat = (t) => { requestAnimationFrame(beat); if (t - last < STEP) return; last = t; draw(t); }; requestAnimationFrame(beat);
-}
+// Такт один на всех: сцены рисуются в одном кадре, и браузер собирает экран один раз, а не под каждую отдельно
+const draws = []; let last = 0;
+const beat = (t) => { requestAnimationFrame(beat); if (t - last < STEP) return; last = t; for (const draw of draws) draw(t); }; requestAnimationFrame(beat);
+export const pace = (draw) => { draws.push(draw); };
 
 // Готовность спрашиваем раз в кадр: иначе браузер ждёт сборку шейдера и замирает
 export async function program(gl, vs, fs) {

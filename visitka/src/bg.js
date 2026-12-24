@@ -1,6 +1,6 @@
 // Живой фон: готовая картинка 2K/4K, шейдер медленно двигает облака, звёзды мерцают.
 // Дорогая часть (сами облака) нарисована заранее, поэтому на телефоне это 1-2 чтения картинки на пиксель.
-import { phone, program, STEP } from './gl.js';
+import { pace, phone, program } from './gl.js';
 
 const VS = '#version 300 es\nvoid main(){vec2 p=vec2(gl_VertexID==1?3.:-1.,gl_VertexID==2?3.:-1.);gl_Position=vec4(p,0,1);}';
 const FS = `#version 300 es
@@ -30,7 +30,7 @@ export function startBg(canvas, still) {
   const gl = canvas.getContext('webgl2', { antialias: false, alpha: true, powerPreference: 'low-power' });
   if (!gl) return { set() {}, move() {}, info: () => ({}) }; // остаётся та же картинка из CSS
   let u; const ready = program(gl, VS, FS).then((p) => { u = Object.fromEntries('R I P T S F K Z'.split(' ').map((k) => [k, gl.getUniformLocation(p, k)])); });
-  let cur, tex, dim = [1, 1], q = 1, avg = 16, n = 0, slow = 0, prev = 0, last = 0, S = 0, P = [0, 0], aim = [0, 0], want = '', lost = false;
+  let cur, tex, dim = [1, 1], q = 1, avg = 16, n = 0, slow = 0, prev = 0, S = 0, P = [0, 0], aim = [0, 0], want = '', lost = false;
   const size = () => { const r = Math.min(devicePixelRatio || 1, 2) * q, w = Math.round(innerWidth * r), h = Math.round(canvas.clientHeight * r); if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h; } };
   const load = async (k) => {
     const f = file(k); if (f === want) return; want = f;
@@ -41,13 +41,13 @@ export function startBg(canvas, still) {
   };
   const draw = (t) => { if (!tex || lost) return; gl.viewport(0, 0, canvas.width, canvas.height); gl.uniform2f(u.R, canvas.width, canvas.height); gl.uniform2f(u.I, ...dim); gl.uniform2f(u.P, ...P); gl.uniform1f(u.T, still ? 8 : (t / 1000) % 3600); gl.uniform1f(u.S, S); gl.uniform1f(u.F, 1); gl.uniform1f(u.K, SKY[cur][0]); gl.uniform1f(u.Z, SKY[cur][dim[0] > dim[1] ? 1 : 2]); gl.drawArrays(gl.TRIANGLES, 0, 3); };
   const loop = (t) => {
-    requestAnimationFrame(loop); const gap = t - prev; prev = t; if (gap > 0 && gap < 200) avg += (gap - avg) * 0.05;
-    if (++n % 60 === 0) { slow = avg > 24 ? slow + 1 : 0; if (slow > 1 && q > 0.5) { q *= 0.8; slow = 0; size(); } }
-    if (t - last < STEP || canvas.dataset.off) return; last = t; P = P.map((v, i) => v + (aim[i] - v) * 0.05); draw(t);
+    const gap = t - prev; prev = t; if (gap > 0 && gap < 200) avg += (gap - avg) * 0.05;
+    if (++n % 60 === 0) { slow = avg > (phone ? 45 : 24) ? slow + 1 : 0; if (slow > 1 && q > 0.5) { q *= 0.8; slow = 0; size(); } }
+    if (canvas.dataset.off) return; P = P.map((v, i) => v + (aim[i] - v) * 0.05); draw(t);
   };
   canvas.addEventListener('webglcontextlost', () => { lost = true; canvas.classList.remove('is-on'); });
   addEventListener('resize', () => { size(); if (cur) load(cur); if (still) draw(0); });
   if (!phone && !still) addEventListener('pointermove', (e) => { aim = [e.clientX / innerWidth - 0.5, e.clientY / innerHeight - 0.5]; }, { passive: true });
-  if (!still) requestAnimationFrame(loop);
+  if (!still) pace(loop);
   return { set: (k) => load(k).catch((e) => console.warn('Фон не загрузился:', e.message)), move: (v) => { if (Math.abs(v - S) > 1e-4) { S = v; if (still) draw(0); } }, info: () => ({ avg: +avg.toFixed(1), q, w: canvas.width, h: canvas.height, src: want }) };
 }

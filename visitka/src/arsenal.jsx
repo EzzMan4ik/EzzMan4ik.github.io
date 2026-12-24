@@ -73,7 +73,7 @@ function Scene({ data, box, still, first, bind }) {
     const up = () => { d.on = false; d.v = Math.max(-14, Math.min(14, d.v)); };
     box.addEventListener('pointerdown', down); box.addEventListener('pointermove', move); box.addEventListener('pointerup', up); box.addEventListener('pointercancel', up);
   }, []);
-  return <Canvas frameloop="demand" dpr={[1, phone ? 1.5 : 1.75]} camera={{ position: [0, 0, 7], fov: 40 }} gl={{ alpha: true, antialias: true, powerPreference: 'high-performance' }} onCreated={({ invalidate }) => { if (still) bind.wake = invalidate; else pace(() => seen.current && invalidate()); }}>
+  return <Canvas frameloop={still ? 'demand' : 'never'} dpr={[1, phone ? 1.5 : 1.75]} camera={{ position: [0, 0, 7], fov: 40 }} gl={{ alpha: true, antialias: true, powerPreference: 'high-performance' }} onCreated={({ invalidate, advance }) => { if (still) bind.wake = invalidate; else pace((t) => seen.current && advance(t / 1000)); }}>
     <Item data={data} name={it.name} color={it.color} still={still} drag={drag} ready={() => box.classList.add('is-live')} />
   </Canvas>;
 }
