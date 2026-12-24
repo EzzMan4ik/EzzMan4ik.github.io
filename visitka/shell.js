@@ -1,7 +1,7 @@
 // Общие части всех страниц. В HTML они стоят как <!--head-->, <!--top-->, <!--badge-->, <!--walk-->
 import { readFileSync } from 'node:fs';
 
-export const PAGES = [['index.html', 'Главная'], ['raboty.html', 'Работы'], ['cursedvisuals.html', 'CursedVisuals'], ['montazh.html', 'Монтаж'], ['uslugi.html', 'Услуги']];
+export const PAGES = [['index.html', 'Главная'], ['raboty.html', 'Работы'], ['cursedvisuals.html', 'CursedVisuals'], ['lawlearner.html', 'LawLearner'], ['montazh.html', 'Монтаж'], ['uslugi.html', 'Услуги']];
 const TG = 'https://t.me/DaMaS0N';
 const qr = readFileSync(new URL('./public/img/qr.svg', import.meta.url), 'utf8').match(/d="([^"]+)"/)[1];
 

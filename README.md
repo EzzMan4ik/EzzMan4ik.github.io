@@ -2,7 +2,7 @@
 
 | Папка | Что это |
 |---|---|
-| `visitka/` | сайт-визитка, пять страниц |
+| `visitka/` | сайт-визитка, шесть страниц |
 | `salon/` | концепт сайта салона красоты, салон вымышлен |
 
 Запустить у себя:
@@ -13,4 +13,4 @@
 
 После каждого push в `main` сайт собирается и публикуется сам (`.github/workflows/pages.yml`).
 
-Эффект жидкого хрома: [Paper Shaders](https://github.com/paper-design/shaders), Apache-2.0.
+Эффект жидкого хрома: [Paper Shaders](https://github.com/paper-design/shaders), Apache-2.0. Небо на странице LawLearner: ShaderGradient и glsl-noise, MIT (`visitka/public/licenses-shaders.txt`). Шрифт на книгах: Forum, © Denis Masharov, OFL 1.1.

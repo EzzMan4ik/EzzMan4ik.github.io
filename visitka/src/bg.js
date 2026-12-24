@@ -42,7 +42,7 @@ export function startBg(canvas, still) {
   const loop = (t) => {
     requestAnimationFrame(loop); const gap = t - prev; prev = t; if (gap > 0 && gap < 200) avg += (gap - avg) * 0.05;
     if (++n % 60 === 0) { slow = avg > 24 ? slow + 1 : 0; if (slow > 1 && q > 0.5) { q *= 0.8; slow = 0; size(); } }
-    if (t - last < step) return; last = t; P = P.map((v, i) => v + (aim[i] - v) * 0.05); draw(t);
+    if (t - last < step || canvas.dataset.off) return; last = t; P = P.map((v, i) => v + (aim[i] - v) * 0.05); draw(t);
   };
   canvas.addEventListener('webglcontextlost', () => { lost = true; canvas.classList.remove('is-on'); });
   addEventListener('resize', () => { size(); if (cur) load(cur); if (still) draw(0); });

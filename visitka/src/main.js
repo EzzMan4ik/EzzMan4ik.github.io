@@ -14,6 +14,14 @@ if ($('.reels')) import('./reels.js').then((m) => m.reels($('.reels'))).catch(wa
 if ($('.chrome') && !still) document.fonts.ready.then(() => import('./metal.js')).then((m) => m.metal($('.chrome'))).catch(warn);
 if ($('#stage')) import('./arsenal.jsx').then((m) => m.arsenal($('#stage'), still)).catch(warn);
 
+if ($('.vault')) {
+  let moved = 0; addEventListener('scroll', () => { moved = performance.now(); }, { passive: true });
+  const play = import('./cubes.jsx').then((m) => m.cubes($('#cubes'), still)); play.catch(warn);
+  // стекло готовится до полусекунды: ждём, пока страницу не листают. До этого работают плоские кнопки
+  const calm = (glass) => (performance.now() - moved < 400 ? setTimeout(calm, 200, glass) : glass());
+  import('./arch.jsx').then((m) => m.arch($('.vault'), still)).then(() => play).then((glass) => setTimeout(calm, 2200, glass), (e) => { warn(e); $('.vault').classList.add('is-flat'); });
+}
+
 let sayT; const speak = (t) => { if (W < 861 && scrollY < 40) return; say.textContent = t; btn.classList.add('is-say'); clearTimeout(sayT); sayT = setTimeout(() => btn.classList.remove('is-say'), 2600); };
 const io = new IntersectionObserver((es) => es.forEach((e) => { if (!e.isIntersecting) return; speak(e.target.dataset.say); if ('wave' in e.target.dataset) hero.play('wave', 2800); }), { rootMargin: '-55% 0px -44% 0px' });
 document.querySelectorAll('[data-say]').forEach((e) => io.observe(e));
