@@ -48,7 +48,7 @@ p { text-wrap: pretty; } a { color: inherit; } button { font: inherit; color: in
 .intro { align-self: center; padding: 90px 0 130px; display: grid; gap: 1.5rem; position: relative; z-index: 1; justify-items: start; }
 .intro::before { content: ''; position: absolute; z-index: -1; inset: 12% -10% 4% -26%; background: radial-gradient(closest-side, color-mix(in srgb, var(--bg) 74%, transparent), transparent); }
 .intro p { max-width: 34ch; font-size: clamp(1.1rem, 1.5vw, 1.4rem); text-shadow: 0 0 18px var(--bg), 0 0 6px var(--bg); }
-.chrome { position: relative; font-size: var(--name); letter-spacing: -.045em; white-space: nowrap; text-shadow: 0 0 40px var(--bg); } .chrome > div { position: absolute; pointer-events: none; opacity: 0; transition: opacity .9s; } .chrome.is-live > div { opacity: .7; }
+.chrome { position: relative; font-size: var(--name); letter-spacing: -.045em; white-space: nowrap; text-shadow: 0 0 40px var(--bg); } .chrome > div { position: absolute; pointer-events: none; opacity: 0; transition: opacity .9s; } .chrome canvas { display: block; width: 100%; height: 100%; } .chrome.is-live > div { opacity: .7; }
 .last .intro h2 { font-size: clamp(2.1rem, 5.4vw, 5.6rem); }
 .zone { z-index: 2; --rope: clamp(110px, 19svh, 190px); --pw: clamp(264px, 21vw, 316px); position: relative; }
 .strap { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }

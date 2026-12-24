@@ -5,6 +5,7 @@ import { createRoot } from 'react-dom/client';
 import { Canvas, useFrame, useLoader, useThree } from '@react-three/fiber';
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
+import { pace } from './gl.js';
 import { Studio, canvas, texture, lite } from './studio.jsx';
 
 const { damp, clamp, lerp, degToRad } = THREE.MathUtils;
@@ -55,7 +56,7 @@ function Cube({ tile, rect, mate, order, s, look, wake, still }) {
 
 function Table({ box, tiles, s, still, ready }) {
   const size = useThree((x) => x.size), camera = useThree((x) => x.camera), invalidate = useThree((x) => x.invalidate), gl = useThree((x) => x.gl), scene = useThree((x) => x.scene), until = useRef(0), tilt = useRef(), aim = useRef([0, 0]);
-  const wake = (sec) => { until.current = Math.max(until.current, performance.now() + sec * 1000); invalidate(); };
+  const wake = (sec) => { until.current = Math.max(until.current, performance.now() + sec * 1000); };
   const rects = useMemo(() => { const f = box.getBoundingClientRect(); return tiles.map(({ el }) => { const r = el.getBoundingClientRect(); return { x: (r.left + r.width / 2 - f.left - f.width / 2) / PX, y: -(r.top + r.height / 2 - f.top - f.height / 2) / PX, w: r.width / PX, h: r.height / PX }; }); }, [size.width, size.height]);
   const look = useMemo(() => { const deep = new THREE.Color('#2f4d92'); return { q: { glass: glass({ color: deep.clone().lerp(new THREE.Color('#ffffff'), 0.12), attenuationColor: deep, attenuationDistance: 2 }), ink: '#ffffff' }, a: { glass: glass({ color: '#ffffff', attenuationColor: deep.clone().lerp(new THREE.Color('#ffffff'), 0.86), attenuationDistance: 3, roughness: 0.16 }), ink: '#1b1620' }, shadow: new THREE.MeshBasicMaterial({ map: shade(), transparent: true, depthWrite: false, toneMapped: false }) }; }, []);
   const back = useMemo(wall, []);
@@ -65,7 +66,8 @@ function Table({ box, tiles, s, still, ready }) {
     const move = (e) => { if (e.pointerType !== 'mouse') return; const r = box.getBoundingClientRect(); aim.current = [clamp((e.clientX - r.left) / r.width - 0.5, -0.5, 0.5), clamp((e.clientY - r.top) / r.height - 0.5, -0.5, 0.5)]; wake(0.8); };
     box.addEventListener('pointermove', move, { passive: true }); return () => box.removeEventListener('pointermove', move);
   }, []);
-  useFrame((_, raw) => { const dt = Math.min(raw, 0.05), g = tilt.current; g.rotation.y = damp(g.rotation.y, aim.current[0] * 0.07, 5, dt); g.rotation.x = damp(g.rotation.x, aim.current[1] * 0.07, 5, dt); if (performance.now() < until.current) invalidate(); });
+  useFrame((_, raw) => { const dt = Math.min(raw, 0.05), g = tilt.current; g.rotation.y = damp(g.rotation.y, aim.current[0] * 0.07, 5, dt); g.rotation.x = damp(g.rotation.x, aim.current[1] * 0.07, 5, dt); });
+  useEffect(() => pace((t) => t < until.current && invalidate()), []);
   return <><mesh position-z={-3.2}><planeGeometry args={[(size.width / PX) * 1.5, (size.height / PX) * 1.5]} /><meshBasicMaterial map={back} toneMapped={false} /></mesh>
     <group ref={tilt} visible={false}>{tiles.map((t, i) => <Cube key={t.key} tile={t} rect={rects[i]} mate={rects[tiles.findIndex((x) => x.id === t.id && x !== t)]} order={i} s={s} look={look} wake={wake} still={still} />)}</group></>;
 }

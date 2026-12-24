@@ -5,6 +5,7 @@ import { createRoot } from 'react-dom/client';
 import { Canvas, useFrame, useLoader, useThree } from '@react-three/fiber';
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
+import { pace } from './gl.js';
 import { Studio, canvas, texture, lite } from './studio.jsx';
 
 const { damp, clamp, lerp, degToRad } = THREE.MathUtils;
@@ -113,7 +114,7 @@ function Rig({ live, still }) {
 const outBack = (t) => 1 + 2.2 * (t - 1) ** 3 + 1.2 * (t - 1) ** 2, outQuint = (t) => 1 - (1 - t) ** 5;
 function Arch({ live, still, ready }) {
   const { nodes } = useLoader(GLTFLoader, 'models/svod.glb'), gl = useThree((s) => s.gl), scene = useThree((s) => s.scene), camera = useThree((s) => s.camera), invalidate = useThree((s) => s.invalidate);
-  const all = useRef(), books = useRef([]), born = useRef(null), hover = useRef(-1);
+  const all = useRef(), books = useRef([]), born = useRef(null), aim = useMemo(() => ({ ray: new THREE.Raycaster(), face: new THREE.Plane(new THREE.Vector3(0, 0, 1), -0.74), at: new THREE.Vector3(), xy: new THREE.Vector2() }), []);
   const look = useMemo(() => {
     const bump = cloth(), dress = (text, color, flip, ratio) => { const [map, metal] = spine(text, color, flip, ratio); return { spine: new THREE.MeshStandardMaterial({ map, metalnessMap: metal, roughnessMap: metal, metalness: 1, roughness: 1, bumpMap: bump, bumpScale: 0.5 }), cover: new THREE.MeshStandardMaterial({ color, roughness: 0.66, bumpMap: bump, bumpScale: 0.5 }) }; };
     return { chrome: chrome(), pages: new THREE.MeshStandardMaterial({ map: pages(), roughness: 0.95 }), ink: new THREE.MeshPhysicalMaterial({ color: '#2b2130', metalness: 0.7, roughness: 0.24, clearcoat: 1, clearcoatRoughness: 0.1 }), stone: new THREE.MeshStandardMaterial({ color: '#efe3dd', roughness: 0.86 }), books: BOOKS.map((b, i) => b && dress(...b, i < KEY, 0.5)), base: dress('Теория государства и права', BASE, false, 0.36), plain: dress('', BASE, false, 0.36) };
@@ -124,10 +125,13 @@ function Arch({ live, still, ready }) {
   useFrame(({ clock }, raw) => {
     if (!all.current.visible) return;
     const t = clock.elapsedTime, dt = Math.min(raw, 0.05); born.current ??= still ? -99 : t; look.chrome.time.value = still ? 4 : t;
-    const age = t - born.current, half = Math.round(live.story); let moved = false;
+    const age = t - born.current, half = Math.round(live.story); let moved = false, hover = -1;
+    if (live.over && !still) { // какая книга под мышкой: считаем по углу на арке, без перебора треугольников
+      aim.ray.setFromCamera(aim.xy.fromArray(live.mouse), camera); const h = aim.ray.ray.intersectPlane(aim.face, aim.at), y = h && h.y - SPRING; if (h && y > 0 && Math.abs(Math.hypot(h.x, y) - R_MID) < 0.75) hover = Math.floor(((Math.PI - Math.atan2(y, h.x)) / Math.PI) * 13);
+    }
     books.current.forEach((g, i) => {
       const key = i === KEY, a = Math.PI - ((i + 0.5) * Math.PI) / 13, p = clamp((age - (key ? 1 : (KEY - Math.abs(i - KEY)) * 0.12)) / 0.63, 0, 1); // от пят к вершине, камень последним
-      const r = R_MID + (key ? (1 - outBack(p)) * 2.6 : (1 - outQuint(p)) * 1.5), lift = (hover.current === i ? 0.42 : 0) + (half === 1 && i < KEY ? 0.55 : 0) + (half === 2 && i > KEY ? 0.55 : 0) + (half === 3 && key ? 0.9 : 0);
+      const r = R_MID + (key ? (1 - outBack(p)) * 2.6 : (1 - outQuint(p)) * 1.5), lift = (hover === i ? 0.42 : 0) + (half === 1 && i < KEY ? 0.55 : 0) + (half === 2 && i > KEY ? 0.55 : 0) + (half === 3 && key ? 0.9 : 0);
       const x = r * Math.cos(a), y = SPRING + r * Math.sin(a), z = still ? lift : damp(g.position.z, lift, 9, dt);
       moved ||= Math.abs(g.position.x - x) + Math.abs(g.position.y - y) + Math.abs(g.position.z - z) > 1e-3 || g.visible !== p > 0;
       g.position.set(x, y, z); g.rotation.z = a - Math.PI / 2; g.visible = p > 0;
@@ -136,7 +140,7 @@ function Arch({ live, still, ready }) {
   });
   const sh = { castShadow: true, receiveShadow: true };
   return <group ref={all} visible={false}>
-    {BOOKS.map((b, i) => <group key={i} ref={(g) => { if (g) books.current[i] = g; }} onPointerMove={(e) => { e.stopPropagation(); if (e.pointerType === 'mouse') hover.current = i; }} onPointerOut={() => { hover.current = -1; }}>
+    {BOOKS.map((b, i) => <group key={i} ref={(g) => { if (g) books.current[i] = g; }}>
       {b ? <><mesh geometry={nodes.Volume_Spine.geometry} material={look.books[i].spine} {...sh} /><mesh geometry={nodes.Volume_Cover.geometry} material={look.books[i].cover} {...sh} /><mesh geometry={nodes.Volume_Pages.geometry} material={look.pages} {...sh} /></>
         : <><mesh geometry={nodes.Keystone.geometry} material={look.chrome.material} {...sh} /><mesh geometry={nodes.Section.geometry} material={look.ink} castShadow /></>}
     </group>)}
@@ -157,19 +161,19 @@ function Pace() {
 export async function arch(box, still) {
   const probe = document.createElement('canvas').getContext('webgl2'); if (!probe) throw new Error('Нет WebGL, арка останется картинкой'); probe.getExtension('WEBGL_lose_context')?.loseContext();
   await document.fonts.load('40px Forum', 'Право').catch(() => {});
-  const stage = box.querySelector('.vault-stage'), bg = document.getElementById('bg'), live = { story: 0, mouse: [0, 0] }; let get, on = true;
+  const stage = box.querySelector('.vault-stage'), bg = document.getElementById('bg'), live = { story: 0, mouse: [0, 0], over: false }; let get, on = true;
   const read = () => {
     const r = box.getBoundingClientRect(); live.story = clamp(-r.top / innerHeight, 0, 3);
     const see = r.bottom > 0, full = r.top <= 0 && r.bottom >= innerHeight; if (full) bg.dataset.off = 1; else delete bg.dataset.off; // под аркой общий фон не виден и не рисуется
     on = see; if (still) get?.().invalidate();
   };
   addEventListener('scroll', read, { passive: true }); addEventListener('resize', read); read();
-  if (!still) addEventListener('pointermove', (e) => { if (e.pointerType === 'mouse') live.mouse = [(e.clientX / innerWidth) * 2 - 1, 1 - (e.clientY / innerHeight) * 2]; }, { passive: true });
-  // на телефоне арка рисуется 30 раз в секунду, а страница листается на полной частоте; вне экрана не рисуется совсем
-  let last = 0; const beat = (t) => { requestAnimationFrame(beat); if (!on || t - last < (lite ? 31 : 0)) return; last = t; get?.().invalidate(); }; if (!still) requestAnimationFrame(beat);
+  if (!still) addEventListener('pointermove', (e) => { if (e.pointerType !== 'mouse') return; live.over = true; live.mouse = [(e.clientX / innerWidth) * 2 - 1, 1 - (e.clientY / innerHeight) * 2]; }, { passive: true });
+  // вне экрана арка не рисуется совсем
+  if (!still) pace(() => on && get?.().invalidate());
   const host = stage.appendChild(document.createElement('div'));
   return new Promise((ok) => createRoot(host).render(
-    <Canvas eventSource={box} eventPrefix="client" frameloop="demand" shadows={lite ? 'basic' : 'percentage'} dpr={[1, lite ? 1.5 : 2]} camera={{ fov: FOV, near: 0.5, far: 140, position: [0, 2.2, 16] }} gl={{ antialias: true, powerPreference: 'high-performance' }} resize={{ scroll: false }} onCreated={(s) => { get = s.get; }}>
+    <Canvas frameloop="demand" shadows={lite ? 'basic' : 'percentage'} dpr={[1, lite ? 1.5 : 2]} camera={{ fov: FOV, near: 0.5, far: 140, position: [0, 2.2, 16] }} gl={{ antialias: true, powerPreference: 'high-performance' }} resize={{ scroll: false }} onCreated={(s) => { get = s.get; }}>
       <Rig live={live} still={still} /><Sky still={still} />{!still && <Pace />}
       <ambientLight intensity={0.3} color="#fff1ea" /><directionalLight position={[8, 3, 4]} intensity={0.9} color="#e2e9ff" />
       <directionalLight position={[-6, 10, 9]} intensity={2.3} color="#fff0e0" castShadow shadow-mapSize={lite ? [1024, 1024] : [2048, 2048]} shadow-bias={-4e-4} shadow-normalBias={0.02}><orthographicCamera attach="shadow-camera" args={[-6.5, 6.5, 7, -5, 1, 30]} /></directionalLight>

@@ -1,6 +1,7 @@
 import { startBg } from './bg.js';
 import { Badge } from './badge.js';
 import { Chibi } from './chibi.js';
+import { phone } from './gl.js';
 import { glass } from './glass.js';
 
 const $ = (s) => document.querySelector(s), root = document.documentElement;
@@ -33,7 +34,7 @@ let W, H, max, zone, tops, room, cw, sayW; const measure = () => { W = innerWidt
 const flow = () => { cards.forEach((c) => { c.style.position = 'static'; }); measure(); cards.forEach((c) => { c.style.position = ''; }); };
 new ResizeObserver(flow).observe(document.body); addEventListener('resize', flow); flow();
 
-const beat = matchMedia('(pointer: coarse)').matches ? 1 / 31 : 1 / 61; // на телефоне чиби рисуется 30 раз в секунду, а едет на полной частоте
+const beat = phone ? 1 / 31 : 1 / 61; // на телефоне чиби рисуется 30 раз в секунду, а едет на полной частоте
 let x = null, last = performance.now(), acc = 0;
 const frame = (t) => {
   const dt = Math.max(0, Math.min(0.05, (t - last) / 1000)), y = scrollY, k = Math.min(1, Math.max(0, y / max)), target = 12 + k * room; last = t;

@@ -1,5 +1,7 @@
 // Чиби: одна картинка на гибкой сетке (WebGL). Сетку гнёт вершинный шейдер, поэтому нет швов между частями.
 // Все координаты в пикселях img/chibi.webp (944×1488).
+import { program } from './gl.js';
+
 const TW = 944, TH = 1488, FACE = [228, 450, 512, 256];
 const VS = `#version 300 es
 precision highp float; precision highp int; layout(location=0) in vec2 p; out vec2 uv;
@@ -46,9 +48,7 @@ export class Chibi {
   }
   async init() {
     const gl = this.cv.getContext('webgl2', { antialias: true, premultipliedAlpha: true, powerPreference: 'low-power' }); if (!gl) return;
-    const imgs = await (art ||= Promise.all([load('img/chibi.webp'), load('img/faces.webp')]));
-    const p = gl.createProgram(); for (const [k, s] of [[gl.VERTEX_SHADER, VS], [gl.FRAGMENT_SHADER, FS]]) { const x = gl.createShader(k); gl.shaderSource(x, s); gl.compileShader(x); if (!gl.getShaderParameter(x, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(x)); gl.attachShader(p, x); }
-    gl.linkProgram(p); if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(p)); gl.useProgram(p);
+    const [imgs, p] = await Promise.all([art ||= Promise.all([load('img/chibi.webp'), load('img/faces.webp')]), program(gl, VS, FS)]);
     this.u = {}; for (let i = 0; i < gl.getProgramParameter(p, gl.ACTIVE_UNIFORMS); i++) { const n = gl.getActiveUniform(p, i).name; this.u[n] = gl.getUniformLocation(p, n); }
     const NX = 26, NY = 42, v = [], ix = []; for (let y = 0; y <= NY; y++) for (let x = 0; x <= NX; x++) v.push((x / NX) * TW, (y / NY) * TH);
     for (let y = 0; y < NY; y++) for (let x = 0; x < NX; x++) { const a = y * (NX + 1) + x, b = a + NX + 1; ix.push(a, b, a + 1, a + 1, b, b + 1); }
